@@ -9,7 +9,22 @@ import { WebhookHandlers } from "./webhookHandlers";
 const app = express();
 const httpServer = createServer(app);
 
+// DIAGNOSTIC: Root health check before any middleware or DB connection
+app.get("/healthz", (req, res) => {
+  res.status(200).send("OK - Server is alive");
+});
+
+// Anonymized environment check for debugging
+console.log('--- Startup Diagnostics ---');
+console.log('NODE_ENV:', process.env.NODE_ENV);
+console.log('PORT:', process.env.PORT);
+console.log('DATABASE_URL set:', !!process.env.DATABASE_URL);
+console.log('SESSION_SECRET set:', !!process.env.SESSION_SECRET);
+console.log('STRIPE_SECRET_KEY set:', !!process.env.STRIPE_SECRET_KEY);
+console.log('--- End Diagnostics ---');
+
 declare module "http" {
+
   interface IncomingMessage {
     rawBody: unknown;
   }
