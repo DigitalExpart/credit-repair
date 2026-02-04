@@ -8,18 +8,20 @@ const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
   console.warn(
-    "CRITICAL: DATABASE_URL is not set. The app will crash when attempting to query the database.",
+    "CRITICAL: DATABASE_URL is not set. Database queries will fail.",
   );
 }
 
-export const pool = new Pool({
+// Create pool lazily or safely
+export const pool = new Pool(databaseUrl ? {
   connectionString: databaseUrl,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
-});
+} : {});
 
 export const db = drizzle(pool, { schema });
+
 
 // Add a simple connectivity test
 export async function testDbConnection() {
