@@ -35,14 +35,22 @@ async function initStripe() {
   }
 
   try {
+    const stripeSync = await getStripeSync().catch((err: any) => {
+      console.warn('Stripe sync initialization failed:', err.message);
+      return null;
+    });
+
+    if (!stripeSync) {
+      console.warn('Stripe keys not configured, skipping Stripe initialization');
+      return;
+    }
+
     console.log('Initializing Stripe schema...');
     await runMigrations({ databaseUrl });
     console.log('Stripe schema ready');
 
-    const stripeSync = await getStripeSync();
-
     console.log('Setting up managed webhook...');
-    const webhookBaseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+    const webhookBaseUrl = process.env.APP_URL || `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
     try {
       const result = await stripeSync.findOrCreateManagedWebhook(
         `${webhookBaseUrl}/api/stripe/webhook`
@@ -71,6 +79,7 @@ async function initStripe() {
 
 (async () => {
   await initStripe();
+
 
   app.post(
     '/api/stripe/webhook',
