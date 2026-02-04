@@ -20,10 +20,6 @@ import Resources from "@/pages/resources";
 import Settings from "@/pages/settings";
 import CreditPlans from "@/pages/credit-plans";
 import SupportChat from "@/pages/support-chat";
-import AdminLogin from "@/pages/admin-login";
-import AdminDashboard from "@/pages/admin-dashboard";
-import UserLogin from "@/pages/login";
-import Register from "@/pages/register";
 import NotFound from "@/pages/not-found";
 
 function AuthenticatedApp() {
@@ -106,13 +102,7 @@ function App() {
       <TooltipProvider>
         <Router>
           <Toaster />
-          <Switch>
-            <Route path="/login" component={UserLogin} />
-            <Route path="/register" component={Register} />
-            <Route path="/admin/login" component={AdminLogin} />
-            <Route path="/admin" component={AdminDashboard} />
-            <Route component={AppContent} />
-          </Switch>
+          <AppContent />
         </Router>
       </TooltipProvider>
     </QueryClientProvider>

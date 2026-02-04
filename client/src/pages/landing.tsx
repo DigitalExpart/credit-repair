@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Shield, TrendingUp, FileText, CheckCircle, Sparkles, ExternalLink, Mail } from "lucide-react";
-import { SiGoogle, SiApple } from "react-icons/si";
+import { Shield, TrendingUp, FileText, CheckCircle, Sparkles, ExternalLink } from "lucide-react";
 import heroImage from "@assets/generated_images/dream_home_financial_success.png";
 
 export default function Landing() {
@@ -17,7 +16,7 @@ export default function Landing() {
             <Shield className="h-8 w-8 text-primary" />
             <span className="text-xl font-bold">Credit Repair Pro</span>
           </div>
-          <a href="/login">
+          <a href="/api/login">
             <Button data-testid="button-login">Log In</Button>
           </a>
         </div>
@@ -102,51 +101,15 @@ export default function Landing() {
                   <p className="text-sm text-muted-foreground">Monitor your progress across all bureaus</p>
                 </div>
               </div>
-
-              <div className="pt-4 space-y-3">
-                <p className="text-sm text-center text-muted-foreground">Sign up or log in with:</p>
-                <div className="grid grid-cols-3 gap-2">
-                  <a href="/login" className="block">
-                    <Button 
-                      variant="outline" 
-                      className="w-full gap-2"
-                      data-testid="button-login-google"
-                    >
-                      <SiGoogle className="h-4 w-4" />
-                      Google
-                    </Button>
-                  </a>
-                  <a href="/login" className="block">
-                    <Button 
-                      variant="outline" 
-                      className="w-full gap-2"
-                      data-testid="button-login-apple"
-                    >
-                      <SiApple className="h-4 w-4" />
-                      Apple
-                    </Button>
-                  </a>
-                  <a href="/login" className="block">
-                    <Button 
-                      variant="outline" 
-                      className="w-full gap-2"
-                      data-testid="button-login-email"
-                    >
-                      <Mail className="h-4 w-4" />
-                      Email
-                    </Button>
-                  </a>
-                </div>
-                <a href="/login" className="block">
-                  <Button 
-                    className="w-full"
-                    size="lg"
-                    data-testid="button-popup-continue"
-                  >
-                    Continue
-                  </Button>
-                </a>
-              </div>
+              <a href="/api/login" className="block">
+                <Button 
+                  className="w-full mt-4"
+                  size="lg"
+                  data-testid="button-popup-continue"
+                >
+                  Let's Get Started
+                </Button>
+              </a>
             </div>
           </DialogContent>
         </Dialog>
@@ -307,7 +270,7 @@ export default function Landing() {
             <p className="text-muted-foreground mb-8">
               Join thousands of users who have successfully improved their credit scores using Credit Repair Pro.
             </p>
-            <a href="/login">
+            <a href="/api/login">
               <Button size="lg" data-testid="button-start-now">Start Now</Button>
             </a>
           </div>
