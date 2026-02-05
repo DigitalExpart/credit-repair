@@ -3,13 +3,13 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { setupAuth, registerAuthRoutes, isAuthenticated } from "./auth";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import OpenAI from "openai";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 // Initialize OpenAI only if API key is available
-const openai = process.env.OPENAI_API_KEY 
+const openai = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   : null;
 
@@ -116,12 +116,12 @@ export async function registerRoutes(
     try {
       const userId = req.user.claims.sub;
       const plan = await storage.createCreditPlan(userId, req.body);
-      
+
       // Generate scheduled payments for the plan
       const termMonths = req.body.termMonths;
       const monthlyPayment = req.body.monthlyPayment;
       const startDate = new Date(req.body.startDate);
-      
+
       for (let i = 0; i < termMonths; i++) {
         const dueDate = new Date(startDate);
         dueDate.setMonth(dueDate.getMonth() + i + 1);
@@ -132,7 +132,7 @@ export async function registerRoutes(
           status: "scheduled",
         });
       }
-      
+
       res.status(201).json(plan);
     } catch (error) {
       res.status(500).json({ message: "Failed to create credit plan" });
@@ -475,14 +475,14 @@ export async function registerRoutes(
     try {
       const userId = req.user.claims.sub;
       const session = await storage.createChatSession(userId, { mode: req.body.mode || "ai" });
-      
+
       await storage.createChatMessage({
         sessionId: session.id,
         userId,
         role: "assistant",
         content: "Hi! I'm your virtual credit repair assistant. I'm here to help you understand your credit scores, create dispute letters, and guide you through improving your credit. How can I assist you today?",
       });
-      
+
       res.status(201).json(session);
     } catch (error) {
       res.status(500).json({ message: "Failed to create chat session" });
