@@ -2,6 +2,11 @@ console.log('--- CRITICAL REBOOT: Process starting ---');
 console.log('Node Version:', process.version);
 console.log('CWD:', process.cwd());
 
+// Load environment variables from .env file
+import 'dotenv/config';
+
+console.log('DATABASE_URL loaded:', !!process.env.DATABASE_URL);
+
 import express from "express";
 import { createServer } from "http";
 
