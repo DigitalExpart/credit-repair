@@ -1,14 +1,11 @@
 import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
-import { dirname, resolve } from "path";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 export function serveStatic(app: Express) {
-  const distPath = resolve(__dirname, "..", "dist", "public");
+  // Use process.cwd() for production since esbuild bundles to dist/index.js
+  // and we need to find dist/public relative to the project root
+  const distPath = path.resolve(process.cwd(), "dist", "public");
   if (!fs.existsSync(distPath)) {
     throw new Error(
       `Could not find the build directory: ${distPath}, make sure to build the client first`,
