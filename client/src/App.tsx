@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { UserProfile } from "@shared/schema";
 
 import Landing from "@/pages/landing";
+import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import Disputes from "@/pages/disputes";
 import Tasks from "@/pages/tasks";
@@ -24,7 +25,7 @@ import NotFound from "@/pages/not-found";
 
 function AuthenticatedApp() {
   const [showTour, setShowTour] = useState(false);
-  
+
   const { data: userProfile, isLoading: profileLoading } = useQuery<UserProfile>({
     queryKey: ["/api/user-profile"],
   });
@@ -65,10 +66,10 @@ function AuthenticatedApp() {
           </div>
         </div>
       </SidebarProvider>
-      
-      <GuidedTour 
-        isOpen={showTour} 
-        onComplete={() => setShowTour(false)} 
+
+      <GuidedTour
+        isOpen={showTour}
+        onComplete={() => setShowTour(false)}
       />
       <FloatingChatButton />
     </>
@@ -90,7 +91,7 @@ function AppContent() {
   }
 
   if (!isAuthenticated) {
-    return <Landing />;
+    return <AuthPage />;
   }
 
   return <AuthenticatedApp />;

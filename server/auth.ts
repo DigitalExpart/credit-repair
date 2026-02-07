@@ -1,16 +1,55 @@
 import session from "express-session";
 import type { Express, Request, Response, NextFunction } from "express";
 import connectPg from "connect-pg-simple";
+import crypto from "crypto";
+import { promisify } from "util";
 
 // Storage for user management
 import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
+const scryptAsync = promisify(crypto.scrypt);
+
+// Password hashing utilities
+async function hashPassword(password: string): Promise<string> {
+    const salt = crypto.randomBytes(16).toString("hex");
+    const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+    return `${buf.toString("hex")}.${salt}`;
+}
+
+async function comparePasswords(supplied: string, stored: string): Promise<boolean> {
+    const [hashedPassword, salt] = stored.split(".");
+    const buf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+    return buf.toString("hex") === hashedPassword;
+}
+
 // User storage functions
 class DatabaseStorage {
     async getUser(id: string) {
         const [user] = await db.select().from(users).where(eq(users.id, id));
+        return user;
+    }
+
+    async getUserByEmail(email: string) {
+        const [user] = await db.select().from(users).where(eq(users.email, email));
+        return user;
+    }
+
+    async createUser(userData: {
+        email: string;
+        password: string;
+        firstName?: string;
+        lastName?: string;
+    }) {
+        const hashedPassword = await hashPassword(userData.password);
+        const [user] = await db
+            .insert(users)
+            .values({
+                ...userData,
+                password: hashedPassword,
+            })
+            .returning();
         return user;
     }
 
@@ -82,7 +121,75 @@ export const isAuthenticated = (
 
 // Auth routes
 export function registerAuthRoutes(app: Express) {
-    // Demo login - creates/logs in a demo user
+    // Register new user
+    app.post("/api/register", async (req, res) => {
+        try {
+            const { email, password, firstName, lastName } = req.body;
+
+            if (!email || !password) {
+                return res.status(400).json({ message: "Email and password are required" });
+            }
+
+            // Check if user already exists
+            const existingUser = await userStorage.getUserByEmail(email);
+            if (existingUser) {
+                return res.status(400).json({ message: "User with this email already exists" });
+            }
+
+            // Create new user
+            const user = await userStorage.createUser({
+                email,
+                password,
+                firstName,
+                lastName,
+            });
+
+            // Log user in
+            (req.session as any).user = user;
+
+            // Return user without password
+            const { password: _, ...userWithoutPassword } = user;
+            res.json(userWithoutPassword);
+        } catch (error) {
+            console.error("Registration error:", error);
+            res.status(500).json({ message: "Failed to register user" });
+        }
+    });
+
+    // Login with email/password
+    app.post("/api/login", async (req, res) => {
+        try {
+            const { email, password } = req.body;
+
+            if (!email || !password) {
+                return res.status(400).json({ message: "Email and password are required" });
+            }
+
+            // Find user by email
+            const user = await userStorage.getUserByEmail(email);
+            if (!user || !user.password) {
+                return res.status(401).json({ message: "Invalid email or password" });
+            }
+
+            // Verify password
+            const isValidPassword = await comparePasswords(password, user.password);
+            if (!isValidPassword) {
+                return res.status(401).json({ message: "Invalid email or password" });
+            }
+
+            // Log user in
+            (req.session as any).user = user;
+
+            // Return user without password
+            const { password: _, ...userWithoutPassword } = user;
+            res.json(userWithoutPassword);
+        } catch (error) {
+            console.error("Login error:", error);
+            res.status(500).json({ message: "Failed to login" });
+        }
+    });
+
+    // Demo login - creates/logs in a demo user (kept for backwards compatibility)
     app.get("/api/login", async (req, res) => {
         const demoUser = {
             id: "demo-user-" + Date.now(),
@@ -106,7 +213,12 @@ export function registerAuthRoutes(app: Express) {
         try {
             const userId = (req as any).user.claims.sub;
             const user = await userStorage.getUser(userId);
-            res.json(user);
+            if (user) {
+                const { password: _, ...userWithoutPassword } = user;
+                res.json(userWithoutPassword);
+            } else {
+                res.status(404).json({ message: "User not found" });
+            }
         } catch (error) {
             console.error("Error fetching user:", error);
             res.status(500).json({ message: "Failed to fetch user" });
@@ -125,3 +237,4 @@ export function registerAuthRoutes(app: Express) {
         res.redirect("/");
     });
 }
+
