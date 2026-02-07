@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "cross-env NODE_ENV=development node --import tsx server/index.ts",
-    "build": "echo 'Using pre-built assets from GitHub'",
+    "build": "tsx script/build.ts",
     "vite:build": "vite build",
     "start": "cross-env NODE_ENV=production node dist/index.js",
     "check": "tsc",
