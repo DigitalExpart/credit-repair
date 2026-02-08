@@ -16,7 +16,7 @@ export default function Landing() {
             <Shield className="h-8 w-8 text-primary" />
             <span className="text-xl font-bold">Credit Repair Pro</span>
           </div>
-          <a href="/api/login">
+          <a href="/auth">
             <Button data-testid="button-login">Log In</Button>
           </a>
         </div>
@@ -25,9 +25,9 @@ export default function Landing() {
       <main>
         <section className="relative">
           <div className="relative h-[400px] md:h-[500px] overflow-hidden">
-            <img 
-              src={heroImage} 
-              alt="Your dream home awaits" 
+            <img
+              src={heroImage}
+              alt="Your dream home awaits"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
@@ -56,13 +56,13 @@ export default function Landing() {
         </section>
 
         <Dialog open={showGetStarted} onOpenChange={setShowGetStarted}>
-          <DialogContent 
+          <DialogContent
             className="sm:max-w-md overflow-hidden"
             style={{
               background: "linear-gradient(135deg, rgba(255,0,0,0.1), rgba(255,128,0,0.1), rgba(255,255,0,0.1), rgba(0,255,0,0.1), rgba(0,255,255,0.1), rgba(0,128,255,0.1), rgba(128,0,255,0.1))",
             }}
           >
-            <div 
+            <div
               className="absolute inset-0 opacity-20 pointer-events-none"
               style={{
                 background: "linear-gradient(90deg, #ff0000, #ff8000, #ffff00, #00ff00, #00ffff, #0080ff, #8000ff, #ff0080)",
@@ -101,8 +101,8 @@ export default function Landing() {
                   <p className="text-sm text-muted-foreground">Monitor your progress across all bureaus</p>
                 </div>
               </div>
-              <a href="/api/login" className="block">
-                <Button 
+              <a href="/auth" className="block">
+                <Button
                   className="w-full mt-4"
                   size="lg"
                   data-testid="button-popup-continue"
@@ -136,9 +136,9 @@ export default function Landing() {
                     <CheckCircle className="h-4 w-4" />
                     Set
                   </span>
-                  <a 
-                    href="https://www.experian.com/consumer-products/free-credit-report.html" 
-                    target="_blank" 
+                  <a
+                    href="https://www.experian.com/consumer-products/free-credit-report.html"
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="block"
                   >
@@ -163,9 +163,9 @@ export default function Landing() {
                     <CheckCircle className="h-4 w-4" />
                     Set
                   </span>
-                  <a 
-                    href="https://www.equifax.com/personal/credit-report-services/" 
-                    target="_blank" 
+                  <a
+                    href="https://www.equifax.com/personal/credit-report-services/"
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="block"
                   >
@@ -190,9 +190,9 @@ export default function Landing() {
                     <CheckCircle className="h-4 w-4" />
                     Set
                   </span>
-                  <a 
-                    href="https://www.transunion.com/credit-monitoring" 
-                    target="_blank" 
+                  <a
+                    href="https://www.transunion.com/credit-monitoring"
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="block"
                   >
@@ -270,7 +270,7 @@ export default function Landing() {
             <p className="text-muted-foreground mb-8">
               Join thousands of users who have successfully improved their credit scores using Credit Repair Pro.
             </p>
-            <a href="/api/login">
+            <a href="/auth">
               <Button size="lg" data-testid="button-start-now">Start Now</Button>
             </a>
           </div>

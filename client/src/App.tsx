@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Switch, Route, Router } from "wouter";
+import { Switch, Route, Router, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -90,11 +90,20 @@ function AppContent() {
     );
   }
 
-  if (!isAuthenticated) {
-    return <AuthPage />;
-  }
-
-  return <AuthenticatedApp />;
+  return (
+    <Switch>
+      <Route path="/auth">
+        {isAuthenticated ? <Redirect to="/" /> : <AuthPage />}
+      </Route>
+      <Route path="/">
+        {isAuthenticated ? <AuthenticatedApp /> : <Landing />}
+      </Route>
+      {/* Fallback to Dashboard if authenticated, else Landing */}
+      <Route>
+        {isAuthenticated ? <AuthenticatedApp /> : <Landing />}
+      </Route>
+    </Switch>
+  );
 }
 
 function App() {
