@@ -1,4 +1,5 @@
 import session from "express-session";
+import { sql } from "drizzle-orm";
 import type { Express, Request, Response, NextFunction } from "express";
 import connectPg from "connect-pg-simple";
 import crypto from "crypto";
@@ -43,9 +44,15 @@ class DatabaseStorage {
         lastName?: string;
     }) {
         try {
+            console.log("[createUser] Starting password hashing...");
             const hashedPassword = await hashPassword(userData.password);
-            console.log("Attempting to create user in DB:", userData.email);
-            console.log("User data to insert (redacted password):", { ...userData, password: "[REDACTED]" });
+            console.log("[createUser] Password hashed. Email:", userData.email);
+            console.log("[createUser] Raw data to insert (redacted pw):", { ...userData, password: "[REDACTED]" });
+
+            if (!db) {
+                console.error("[createUser] DB instance is undefined!");
+                throw new Error("DB instance is not initialized");
+            }
 
             const [user] = await db
                 .insert(users)
@@ -56,15 +63,16 @@ class DatabaseStorage {
                 .returning();
 
             if (!user) {
-                throw new Error("DB insert returned no user");
+                console.error("[createUser] DB returned no user record after insert");
+                throw new Error("DB insert returned no user record");
             }
 
-            console.log("User created successfully:", user.id);
+            console.log("[createUser] SUCCESS. Created User ID:", user.id);
             return user;
         } catch (dbError: any) {
-            console.error("Database error during createUser:", dbError);
-            // Re-throw with more context
-            throw new Error(`DB Error: ${dbError.message || JSON.stringify(dbError)}`);
+            console.error("[createUser] FATAL Database error:", dbError);
+            const errDetail = dbError instanceof Error ? `${dbError.name}: ${dbError.message}\n${dbError.stack}` : JSON.stringify(dbError);
+            throw new Error(`DB Error during creation: ${errDetail}`);
         }
     }
 
@@ -166,10 +174,47 @@ export function registerAuthRoutes(app: Express) {
             const { password: _, ...userWithoutPassword } = user;
             res.json(userWithoutPassword);
         } catch (error: any) {
-            console.error("Registration error full capture:", error);
-            const errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
-            console.log("Detailing error to client:", errorMessage);
-            res.status(500).json({ message: "Failed to register user: " + (errorMessage || "No error message provided") });
+            console.error("[/api/register] CRITICAL registration error caught:", error);
+            let detail = "No detail extracted";
+            try {
+                if (error instanceof Error) {
+                    detail = `ErrorName: ${error.name}, Message: ${error.message}, Stack: ${error.stack}`;
+                } else if (typeof error === 'object') {
+                    detail = `Object dump: ${JSON.stringify(error, Object.getOwnPropertyNames(error))}`;
+                } else {
+                    detail = `Primitive: ${String(error)}`;
+                }
+            } catch (stringErr: any) {
+                detail = `Error extracting detail: ${stringErr.message}`;
+            }
+
+            console.log("[/api/register] Final error string sent to client:", detail);
+            res.status(500).json({ message: "Failed to register user: " + detail });
+        }
+    });
+
+    // DB Debug Route
+    app.get("/api/auth/debug", async (req, res) => {
+        try {
+            console.log("[/api/auth/debug] Running DB connectivity test...");
+            const result = await db.select({ count: sql<number>`count(*)` }).from(users);
+            res.json({
+                status: "Database connection OK",
+                userCount: result[0].count,
+                env: {
+                    NODE_ENV: process.env.NODE_ENV,
+                    HAS_DB_URL: !!process.env.DATABASE_URL,
+                    PORT: process.env.PORT
+                }
+            });
+        } catch (err: any) {
+            console.error("[/api/auth/debug] DB Test failed:", err);
+            res.status(500).json({
+                status: "Database connection FAILED",
+                error: err.message,
+                stack: err.stack,
+                detail: JSON.stringify(err, Object.getOwnPropertyNames(err))
+            });
         }
     });
 
