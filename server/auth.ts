@@ -45,6 +45,8 @@ class DatabaseStorage {
         try {
             const hashedPassword = await hashPassword(userData.password);
             console.log("Attempting to create user in DB:", userData.email);
+            console.log("User data to insert (redacted password):", { ...userData, password: "[REDACTED]" });
+
             const [user] = await db
                 .insert(users)
                 .values({
@@ -52,11 +54,17 @@ class DatabaseStorage {
                     password: hashedPassword,
                 })
                 .returning();
+
+            if (!user) {
+                throw new Error("DB insert returned no user");
+            }
+
             console.log("User created successfully:", user.id);
             return user;
         } catch (dbError: any) {
             console.error("Database error during createUser:", dbError);
-            throw dbError;
+            // Re-throw with more context
+            throw new Error(`DB Error: ${dbError.message || JSON.stringify(dbError)}`);
         }
     }
 
@@ -158,8 +166,10 @@ export function registerAuthRoutes(app: Express) {
             const { password: _, ...userWithoutPassword } = user;
             res.json(userWithoutPassword);
         } catch (error: any) {
-            console.error("Registration error:", error);
-            res.status(500).json({ message: "Failed to register user: " + error.message });
+            console.error("Registration error full capture:", error);
+            const errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
+            console.log("Detailing error to client:", errorMessage);
+            res.status(500).json({ message: "Failed to register user: " + (errorMessage || "No error message provided") });
         }
     });
 
