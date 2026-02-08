@@ -7,17 +7,16 @@ const { Pool } = pg;
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("DATABASE_URL environment variable is required in production but was not found.");
-  }
-  console.warn(
-    "CRITICAL: DATABASE_URL is not set. Database queries will fail.",
-  );
+  console.error("################################################################");
+  console.error("FATAL CONFIGURATION ERROR: DATABASE_URL is NOT set.");
+  console.error("In production, this will cause all database-dependent routes to fail.");
+  console.error("Please check your .env file and ensure it is in the project root.");
+  console.error("################################################################");
 }
 
-// Create pool with clear error if connection fails
+// Create pool lazily or with a dummy URL to prevent top-level crashes
 export const pool = new Pool({
-  connectionString: databaseUrl || "postgresql://localhost:5432/postgres",
+  connectionString: databaseUrl || "postgresql://missing_url_placeholder:5432/nothing",
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
