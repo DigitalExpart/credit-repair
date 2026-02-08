@@ -42,15 +42,22 @@ class DatabaseStorage {
         firstName?: string;
         lastName?: string;
     }) {
-        const hashedPassword = await hashPassword(userData.password);
-        const [user] = await db
-            .insert(users)
-            .values({
-                ...userData,
-                password: hashedPassword,
-            })
-            .returning();
-        return user;
+        try {
+            const hashedPassword = await hashPassword(userData.password);
+            console.log("Attempting to create user in DB:", userData.email);
+            const [user] = await db
+                .insert(users)
+                .values({
+                    ...userData,
+                    password: hashedPassword,
+                })
+                .returning();
+            console.log("User created successfully:", user.id);
+            return user;
+        } catch (dbError: any) {
+            console.error("Database error during createUser:", dbError);
+            throw dbError;
+        }
     }
 
     async upsertUser(userData: {
@@ -150,9 +157,9 @@ export function registerAuthRoutes(app: Express) {
             // Return user without password
             const { password: _, ...userWithoutPassword } = user;
             res.json(userWithoutPassword);
-        } catch (error) {
+        } catch (error: any) {
             console.error("Registration error:", error);
-            res.status(500).json({ message: "Failed to register user" });
+            res.status(500).json({ message: "Failed to register user: " + error.message });
         }
     });
 
