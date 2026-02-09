@@ -4,6 +4,23 @@ console.log('CWD:', process.cwd());
 
 // Load environment variables from .env file
 import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'path';
+import fs from 'fs';
+
+// Aggressive .env loading
+const pathsToTry = [
+  path.resolve(process.cwd(), '.env'),
+  path.resolve(__dirname, '..', '.env'), // If in dist/
+  path.resolve(__dirname, '.env')
+];
+
+for (const p of pathsToTry) {
+  if (fs.existsSync(p)) {
+    console.log(`Loading .env from: ${p}`);
+    dotenv.config({ path: p });
+  }
+}
 
 console.log('DATABASE_URL loaded:', !!process.env.DATABASE_URL);
 

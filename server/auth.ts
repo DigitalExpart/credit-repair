@@ -205,6 +205,14 @@ export function registerAuthRoutes(app: Express) {
                     NODE_ENV: process.env.NODE_ENV,
                     HAS_DB_URL: !!process.env.DATABASE_URL,
                     PORT: process.env.PORT,
+                    CWD: process.cwd(),
+                    __dirname: __dirname,
+                    // Check if .env exists in common locations
+                    envFileExists: {
+                        cwd: fs.existsSync(path.resolve(process.cwd(), '.env')),
+                        distParent: fs.existsSync(path.resolve(__dirname, '..', '.env')),
+                        dirname: fs.existsSync(path.resolve(__dirname, '.env'))
+                    },
                     AVAILABLE_KEYS: Object.keys(process.env).filter(k => !k.toLowerCase().includes('password') && !k.toLowerCase().includes('secret') && !k.toLowerCase().includes('key'))
                 }
             });
@@ -219,6 +227,13 @@ export function registerAuthRoutes(app: Express) {
                     NODE_ENV: process.env.NODE_ENV,
                     HAS_DB_URL: !!process.env.DATABASE_URL,
                     PORT: process.env.PORT,
+                    CWD: process.cwd(),
+                    // Check if .env exists in common locations
+                    envFileExists: {
+                        cwd: fs.existsSync(path.resolve(process.cwd(), '.env')),
+                        distParent: fs.existsSync(path.resolve(__dirname, '..', '.env')),
+                        dirname: fs.existsSync(path.resolve(__dirname, '.env'))
+                    },
                     AVAILABLE_KEYS: Object.keys(process.env).filter(k => !k.toLowerCase().includes('password') && !k.toLowerCase().includes('secret') && !k.toLowerCase().includes('key'))
                 }
             });
