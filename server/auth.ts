@@ -204,7 +204,8 @@ export function registerAuthRoutes(app: Express) {
                 env: {
                     NODE_ENV: process.env.NODE_ENV,
                     HAS_DB_URL: !!process.env.DATABASE_URL,
-                    PORT: process.env.PORT
+                    PORT: process.env.PORT,
+                    AVAILABLE_KEYS: Object.keys(process.env).filter(k => !k.toLowerCase().includes('password') && !k.toLowerCase().includes('secret') && !k.toLowerCase().includes('key'))
                 }
             });
         } catch (err: any) {
@@ -213,7 +214,13 @@ export function registerAuthRoutes(app: Express) {
                 status: "Database connection FAILED",
                 error: err.message,
                 stack: err.stack,
-                detail: JSON.stringify(err, Object.getOwnPropertyNames(err))
+                detail: JSON.stringify(err, Object.getOwnPropertyNames(err)),
+                env: {
+                    NODE_ENV: process.env.NODE_ENV,
+                    HAS_DB_URL: !!process.env.DATABASE_URL,
+                    PORT: process.env.PORT,
+                    AVAILABLE_KEYS: Object.keys(process.env).filter(k => !k.toLowerCase().includes('password') && !k.toLowerCase().includes('secret') && !k.toLowerCase().includes('key'))
+                }
             });
         }
     });
