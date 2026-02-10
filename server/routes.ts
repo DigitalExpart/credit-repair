@@ -8,10 +8,17 @@ import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClie
 import OpenAI from "openai";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-// Initialize OpenAI only if API key is available
-const openai = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : null;
+// Lazy-initialize OpenAI so it picks up env vars loaded after module import
+let _openai: OpenAI | null | undefined = undefined; // undefined = not yet checked
+function getOpenAI(): OpenAI | null {
+  if (_openai === undefined) {
+    _openai = process.env.OPENAI_API_KEY
+      ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+      : null;
+    console.log("[OpenAI] Initialized:", !!_openai, "Key present:", !!process.env.OPENAI_API_KEY);
+  }
+  return _openai;
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -538,6 +545,7 @@ export async function registerRoutes(
       });
 
       if (session.mode === "ai") {
+        const openai = getOpenAI();
         if (!openai) {
           const errorMessage = await storage.createChatMessage({
             sessionId: session.id,

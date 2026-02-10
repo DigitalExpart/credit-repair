@@ -4,6 +4,8 @@ import type { Express, Request, Response, NextFunction } from "express";
 import connectPg from "connect-pg-simple";
 import crypto from "crypto";
 import { promisify } from "util";
+import fs from "fs";
+import path from "path";
 
 // Storage for user management
 import { db } from "./db";
